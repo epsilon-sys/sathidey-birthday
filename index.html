@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>All this for my love 💖</title>
+<meta name="claude:search" content="A romantic birthday landing page with a 3D rotating ring of photos around a featured centre picture, floating hearts and balloons in the background, and a button that opens a surprise page. Like a love-themed photo carousel greeting card.">
+<style>
+:root{color-scheme:dark;--ink:#fff;--mut:#ffd0e6;--a:#ff4d8d;--b:#ffd166;--c:#c084fc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{color:var(--ink);font-family:'Poppins',system-ui,sans-serif;overflow-x:hidden;background:radial-gradient(ellipse at 50% 30%,#5b1250 0%,#2a0a3d 55%,#12041f 100%) fixed}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+main{position:relative;z-index:1;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(24px,5vh,56px) 16px clamp(24px,5vh,48px);gap:12px}
+h1{font-size:clamp(2rem,8vw,4.4rem);font-weight:800;text-align:center;line-height:1.1;background:linear-gradient(90deg,#ff4d8d,#ffd166,#c084fc,#ff4d8d);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 6s linear infinite;filter:drop-shadow(0 0 22px #ff4d8d88)}
+@keyframes sh{to{background-position:300% 0}}
+.sub{color:var(--mut);font-size:clamp(.85rem,3vw,1.05rem);text-align:center;margin-top:8px}
+.stage{position:relative;width:100%;max-width:1100px;perspective:1100px;perspective-origin:50% 35%;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.tilt{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(-16deg)}
+.ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.card{position:absolute;overflow:hidden;border-radius:6px;box-shadow:0 6px 18px #0009;border:1.5px solid #ffffff55;background:#222;transition:box-shadow .2s,border-color .2s}
+.card img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.card.on{border-color:var(--b);box-shadow:0 0 16px var(--a)}
+.prev{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:5;display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none}
+.pimg{border-radius:12px;overflow:hidden;border:3px solid #fff;box-shadow:0 0 40px #ff4d8d99,0 14px 40px #000a;pointer-events:auto;cursor:zoom-in;aspect-ratio:4/3;background:#222}
+.pimg img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .25s}
+.cap{margin-top:10px;font-weight:700;font-size:clamp(.95rem,3.4vw,1.25rem);text-shadow:0 2px 10px #000}
+.hint{font-size:.7rem;letter-spacing:.15em;color:var(--b);pointer-events:auto;cursor:pointer;margin-top:2px;text-transform:uppercase;font-weight:600}
+.btn{border:0;cursor:pointer;color:#fff;font:700 clamp(1rem,3.6vw,1.15rem) inherit;padding:15px 34px;border-radius:50px;background:linear-gradient(135deg,var(--a),#8b5cf6);box-shadow:0 8px 34px #ff4d8d88;animation:pu 1.6s ease-in-out infinite;max-width:92vw}
+@keyframes pu{50%{transform:scale(1.06)}}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;background:#000c;padding:12px 18px;border-radius:14px;z-index:30;transition:.3s;width:max-content;max-width:90vw;text-align:center;font-size:.85rem}
+#toast.s{opacity:1;transform:translate(-50%,0)}
+#lb{position:fixed;inset:0;z-index:40;background:#000e;display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+#lb.s{display:flex}#lb img{max-width:100%;max-height:92vh;border-radius:14px;box-shadow:0 0 60px #ff4d8d88}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main>
+  <div><h1>All this for my love</h1><p class="sub">Happy Birthday, my heart 🎂💖</p></div>
+  <div class="stage" id="stage">
+    <div class="tilt"><div class="ring" id="ring"></div></div>
+    <div class="prev"><div class="pimg" id="pimg"><img id="pi" alt="Featured memory"></div>
+      <div class="cap">My frame of love</div><div class="hint" id="hint">Click to enlarge +</div></div>
+  </div>
+  <button class="btn" id="go">Open my surprise 💝</button>
+</main>
+<div id="lb"><img id="li" alt=""></div><div id="toast"></div>
+
+<script>
+/* ===== EDIT HERE ===== */
+const TARGET = 'index2.html'; // GitHub page to open
+const PHOTOS = ['img/sec1/1.jpeg', 'img/sec1/2.jpeg', 'img/sec1/3.jpeg', 'img/sec1/4.jpeg', 'img/sec1/5.jpeg', 'img/sec1/6.jpeg','img/sec1/7.jpeg','img/sec1/8.jpeg','img/sec1/9.jpeg','img/sec1/10.jpeg']; // e.g. ['img/1.jpg','img/2.jpg',...]  (placeholders used if empty)
+/* ===================== */
+const $=id=>document.getElementById(id);
+const ph=i=>{const c=[['#ff4d8d','#8b5cf6'],['#ffd166','#ff4d8d'],['#c084fc','#6ee7ff'],['#fb7185','#f59e0b']][i%4],e=['💖','🎂','🎈','🌹','💌','🥰'][i%6];
+ return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><rect width="400" height="300" fill="url(#g)"/><text x="200" y="175" font-size="100" text-anchor="middle">${e}</text></svg>`)};
+const base=PHOTOS.length?PHOTOS:Array.from({length:8},(_,i)=>ph(i));
+
+const ring=$('ring'),stage=$('stage'),pi=$('pi');
+let N,R,cw,ch,step,cards=[],feat=-1,angle=0,speed=9,hover=false,drag=false,last=0,lastX=0,lastAct=0,imgs=[];
+
+function build(){
+  const vw=Math.min(innerWidth,1100),mob=innerWidth<640;
+  N=mob?20:32;R=Math.min(vw*(mob?.4:.36),420);
+  step=360/N;cw=2*Math.PI*R/N*.88;ch=cw*1.45;
+  const pw=Math.min(R*1.05,320);
+  stage.style.height=(R*.7+ch*1.5+(mob?100:110))+'px';
+  $('pimg').style.width=pw+'px';
+  imgs=Array.from({length:N},(_,i)=>base[i%base.length]);
+  ring.innerHTML='';cards=imgs.map((s,i)=>{
+    const d=document.createElement('div');d.className='card';
+    d.style.cssText=`width:${cw}px;height:${ch}px;margin:${-ch/2}px 0 0 ${-cw/2}px;transform:rotateY(${i*step}deg) translateZ(${R}px)`;
+    d.innerHTML=`<img src="${s}" alt="" loading="lazy">`;
+    d.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hover=true;lastAct=performance.now();setF(i)}});
+    d.addEventListener('click',()=>{lastAct=performance.now();if(feat===i)openLB();else setF(i)});
+    ring.appendChild(d);return d});
+  feat=-1;setF(0);
+}
+function setF(i){if(feat===i)return;if(cards[feat])cards[feat].classList.remove('on');feat=i;cards[i].classList.add('on');
+  pi.style.opacity=0;setTimeout(()=>{pi.src=imgs[i];pi.style.opacity=1},120)}
+function openLB(){$('li').src=imgs[feat];$('lb').classList.add('s')}
+$('pimg').onclick=openLB;$('hint').onclick=openLB;$('lb').onclick=()=>$('lb').classList.remove('s');
+
+stage.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hover=true});
+stage.addEventListener('pointerleave',e=>{hover=false;drag=false});
+stage.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastAct=performance.now()});
+addEventListener('pointerup',()=>{drag=false});
+addEventListener('pointermove',e=>{if(drag&&e.pointerType!=='mouse'||drag&&e.buttons){angle+=(e.clientX-lastX)*.35;lastX=e.clientX;lastAct=performance.now()}});
+
+function frame(t){
+  const dt=Math.min((t-last)/1000,.05);last=t;
+  const tgt=(hover||drag)?0:9;speed+=(tgt-speed)*.08;angle+=speed*dt;
+  ring.style.transform=`rotateY(${angle}deg)`;
+  let best=-2,bi=0;
+  for(let i=0;i<N;i++){const c=Math.cos((i*step+angle)*Math.PI/180);
+    cards[i].style.opacity=(.28+.72*Math.pow((c+1)/2,1.4)).toFixed(2);
+    if(c>best){best=c;bi=i}}
+  if(!hover&&!drag&&t-lastAct>3000)setF(bi);
+  requestAnimationFrame(frame)}
+
+/* go button */
+let tt;
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('s');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('s'),3500)}
+$('go').onclick=()=>{if(/YOUR-/.test(TARGET))return toast('Set your GitHub page link in TARGET first 🙂');location.href=TARGET};
+
+/* background: hearts, balloons, sparkles */
+const bg=$('bg'),g=bg.getContext('2d');let W,H,items=[],mx=-999,my=-999;
+const ch2=['💖','💗','💕','❤️','🎈','✨','🎂','🌸'];
+function rs(){const d=Math.min(devicePixelRatio,2);W=innerWidth;H=innerHeight;bg.width=W*d;bg.height=H*d;g.setTransform(d,0,0,d,0,0);
+  items=Array.from({length:W<640?26:46},()=>({x:Math.random()*W,y:Math.random()*H,s:14+Math.random()*26,v:.25+Math.random()*.7,p:Math.random()*9,c:ch2[Math.random()*ch2.length|0],vx:0,vy:0}))}
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
+addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'){mx=my=-999}});
+function bgl(t){g.clearRect(0,0,W,H);g.textAlign='center';g.textBaseline='middle';
+  for(const o of items){o.y-=o.v;o.x+=Math.sin(t/1200+o.p)*.4;
+    const dx=o.x-mx,dy=o.y-my,d=Math.hypot(dx,dy);if(d<110){o.vx+=dx/d*1.2;o.vy+=dy/d*1.2}
+    o.x+=o.vx;o.y+=o.vy;o.vx*=.9;o.vy*=.9;
+    if(o.y<-40){o.y=H+40;o.x=Math.random()*W}
+    g.globalAlpha=.5+.3*Math.sin(t/700+o.p);g.font=o.s+'px serif';g.fillText(o.c,o.x,o.y)}
+  requestAnimationFrame(bgl)}
+
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{build();rs()},150)});
+build();rs();requestAnimationFrame(frame);requestAnimationFrame(bgl);
+</script>
+</body>
+</html>
