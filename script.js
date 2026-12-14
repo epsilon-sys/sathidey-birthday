@@ -26,17 +26,19 @@ document.addEventListener('DOMContentLoaded', function() {
 
         countdownElement.innerHTML = `${years}y ${months}m ${days}d <br> ${hours}h ${minutes}m ${seconds}s`;
     }
-    setInterval(updateAge, 1000);
-    updateAge();
+    if (countdownElement) {
+        setInterval(updateAge, 1000);
+        updateAge();
+    }
 
     // --- Initialize AOS (Animate on Scroll) ---
-    AOS.init({
+    if (window.AOS) AOS.init({
         duration: 800,
         once: true,
     });
 
     // --- Initialize LightGallery ---
-    lightGallery(document.getElementById('lightgallery'), {
+    if (document.getElementById('lightgallery') && window.lightGallery) lightGallery(document.getElementById('lightgallery'), {
         speed: 500,
         download: false
     });
@@ -150,4 +152,3 @@ document.addEventListener('DOMContentLoaded', function() {
         animate();
     }
 });
-
